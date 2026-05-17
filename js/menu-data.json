@@ -1,0 +1,119 @@
+[
+    "File",
+    [
+        "New file",
+        "Open file",
+        "Save",
+        "Save as",
+        [
+            "Undo",
+            "Redo",
+            "Cut",
+            "Copy",
+            "Paste",
+            [
+                "Undo",
+                "Redo",
+                "Cut",
+                "Copy",
+                "Paste",
+                [
+                    "Advanced Settings",
+                    "Preferences",
+                    "Keyboard Shortcuts"
+                ]
+            ]
+        ]
+    ],
+    "Pen type",
+    [
+        "Draw",
+        "Line",
+        "Polyline",
+        "Path",
+        [
+            "New file",
+            "Open file",
+            "Save",
+            [
+                "Undo",
+                "Redo",
+                "Cut",
+                [
+                    "Undo",
+                    "Redo",
+                    [
+                        "Undo",
+                        "Redo",
+                        "Cut",
+                        "Copy",
+                        [
+                            "Deep Option Alpha",
+                            "Deep Option Beta",
+                            "Deep Option Gamma"
+                        ],
+                        "Paste"
+                    ],
+                    "Cut",
+                    "Copy",
+                    "Paste"
+                ],
+                "Copy",
+                "Paste"
+            ],
+            "Save as"
+        ],
+        "Circle",
+        [
+            "Small Circle",
+            "Medium Circle",
+            "Large Circle",
+            "Filled Circle"
+        ],
+        "Ellipse",
+        "Square",
+        "Rectangle",
+        "Rounded Rectangle"
+    ],
+    "Edit",
+    [
+        "Undo",
+        "Redo",
+        "Cut",
+        "Copy",
+        "Paste",
+        "Delete",
+        "Select All"
+    ],
+    "View",
+    [
+        "Zoom In",
+        "Zoom Out",
+        "Reset View",
+        "Fullscreen",
+        "Grid",
+        "Rulers"
+    ],
+    "Tools",
+    [
+        "Brush",
+        "Eraser",
+        "Fill Tool",
+        "Color Picker",
+        "Eyedropper"
+    ],
+    "Close",
+    [
+        "Close Tab",
+        "Close Window",
+        "Exit Application"
+    ],
+    "Help",
+    [
+        "Documentation",
+        "Tutorials",
+        "About",
+        "Check for Updates",
+        "Report Issue"
+    ]
+]
