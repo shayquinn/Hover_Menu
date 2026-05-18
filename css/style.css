@@ -199,6 +199,17 @@ button {
     display: block;
 }
 
+/* Hover dropdown raised above a pinned sibling */
+.menu-sub-dropdown--elevated {
+    z-index: 105;
+}
+
+/* Pinned sibling's dropdown dimmed while a hover dropdown is open */
+.menu-sub--dimmed > .menu-sub-dropdown {
+    opacity: 0.4;
+    transition: opacity 0.15s ease;
+}
+
 .menu-sub-dropdown button {
     display: block;
     width: 100%;

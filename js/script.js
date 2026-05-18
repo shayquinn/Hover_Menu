@@ -33,30 +33,17 @@
             const demoDiv = document.createElement('div');
             demoDiv.className = 'demo-content';
             demoDiv.innerHTML = `
-                <h2>🎯 Dropdown Menu - Array-Based Pin System</h2>
-                <p><strong>Hover</strong> to open menus temporarily</p>
+                <h2>🎯 Hover Menu </h2>
                 <p><strong>Click</strong> on any menu button to PIN it open</p>
                 <p><strong>Click again</strong> on a pinned button to UNPIN it</p>
                 <p><strong>Click outside</strong> the menu to clear all pins</p>
                 <div id="selectionOutput" class="selection-display">
                     ⚡ Last selected: (none)
                 </div>
-                <button id="clearSelectionBtn" class="demo-button">🗑️ Clear Selection</button>
+                
             `;
             document.body.appendChild(demoDiv);
         }
-
-        const clearBtn = document.getElementById('clearSelectionBtn');
-        if (clearBtn) {
-            clearBtn.addEventListener('click', function () {
-                const outputDiv = document.getElementById('selectionOutput');
-                if (outputDiv) {
-                    outputDiv.innerHTML = '⚡ Last selected: (none)';
-                }
-            });
-        }
-
-
     }
     // ========== END DEMO CODE ==========
 
@@ -68,7 +55,6 @@
             throw new Error(`Failed to load menu-data.json: ${response.status} ${response.statusText}`);
         }
         menuData = await response.json();
-        console.log('Menu data loaded successfully:', menuData);
         return true;
     }
 
@@ -97,6 +83,10 @@
             btn.classList.remove('menu-btn--active', 'menu-btn--pinned');
         });
 
+        // Clear any stale hover-driven classes
+        document.querySelectorAll('.menu-sub--dimmed').forEach(el => el.classList.remove('menu-sub--dimmed'));
+        document.querySelectorAll('.menu-sub-dropdown--elevated').forEach(el => el.classList.remove('menu-sub-dropdown--elevated'));
+
         // Apply visual state from pinned items array
         pinnedItems.forEach(item => {
             const label = item.querySelector('.menu-btn, .menu-sub-label');
@@ -110,8 +100,6 @@
                 dropdown.classList.add('open');
             }
         });
-
-        updatePinDebug();
     }
 
     // Get all parent menu items
@@ -155,9 +143,11 @@
             btn.classList.remove('menu-btn--active', 'menu-btn--pinned');
         });
 
+        // Clear any stale hover-driven classes
+        document.querySelectorAll('.menu-sub--dimmed').forEach(el => el.classList.remove('menu-sub--dimmed'));
+        document.querySelectorAll('.menu-sub-dropdown--elevated').forEach(el => el.classList.remove('menu-sub-dropdown--elevated'));
+
         currentOpenPath = [];
-        updatePinDebug();
-        console.log('All pins cleared');
     }
 
     // Toggle pin for a menu item - array-based operation
@@ -186,10 +176,26 @@
                 }
             });
 
-            console.log(`Unpinned: ${getMenuItemId(element)} and ${childrenToRemove.length} children`);
+
         } else {
             // PIN: Add this item and all parents to the array
             const parentsToAdd = getAllParents(element);
+
+            // Close any other pinned item that shares the same parent container (any level)
+            const parentContainer = element.parentNode;
+            if (parentContainer) {
+                const pinnedSiblings = [...pinnedItems].filter(item =>
+                    item !== element && item.parentNode === parentContainer
+                );
+                pinnedSiblings.forEach(other => {
+                    [other, ...getAllChildren(other)].forEach(el => {
+                        pinnedItems.delete(el);
+                        pinnedItemIds.delete(getMenuItemId(el));
+                        const dropdown = el.querySelector(':scope > .menu-dropdown, :scope > .menu-sub-dropdown');
+                        if (dropdown) dropdown.classList.remove('open');
+                    });
+                });
+            }
 
             // Add all parents first (to maintain hierarchy)
             parentsToAdd.forEach(parent => {
@@ -201,7 +207,7 @@
             pinnedItems.add(element);
             pinnedItemIds.add(getMenuItemId(element));
 
-            console.log(`Pinned: ${getMenuItemId(element)} with ${parentsToAdd.length} parents`);
+
         }
 
         // Apply visual state from the updated array
@@ -314,6 +320,19 @@
             if (subDropdown) {
                 showSubDropdown(this, false);
                 updateOpenPath(this);
+
+                // Elevate hover dropdown above any pinned sibling
+                subDropdown.classList.add('menu-sub-dropdown--elevated');
+
+                // Dim any pinned siblings at the same level
+                const parentContainer = this.parentNode;
+                if (parentContainer) {
+                    [...parentContainer.children].forEach(sibling => {
+                        if (sibling !== this && sibling.classList.contains('menu-sub') && isPinned(sibling)) {
+                            sibling.classList.add('menu-sub--dimmed');
+                        }
+                    });
+                }
             }
         });
 
@@ -325,6 +344,17 @@
             const relatedTarget = e.relatedTarget;
 
             if (subDropdown && !subDropdown.contains(relatedTarget)) {
+                // Remove elevation and un-dim siblings
+                subDropdown.classList.remove('menu-sub-dropdown--elevated');
+                const parentContainer = this.parentNode;
+                if (parentContainer) {
+                    [...parentContainer.children].forEach(sibling => {
+                        if (sibling !== this && sibling.classList.contains('menu-sub')) {
+                            sibling.classList.remove('menu-sub--dimmed');
+                        }
+                    });
+                }
+
                 subHideTimeout = setTimeout(() => {
                     if (!this.matches(':hover') && !subDropdown.matches(':hover')) {
                         subDropdown.classList.remove('open');
@@ -493,6 +523,9 @@
             // Don't auto-open if pinned
             if (isPinned(this)) return;
 
+            // If any menu is currently pinned, suppress hover-open on other top-level items
+            if (pinnedItems.size > 0) return;
+
             const currentTopItem = currentOpenPath[0];
             const isMovingBack = currentTopItem && isAncestorOf(this, currentTopItem);
 
@@ -624,7 +657,7 @@
             buildMenu();
             attachGlobalEvents();
             addDemoContent();
-            console.log('Dropdown navbar initialized with array-based pin tracking!');
+
         } catch (error) {
             showError(error.message);
             navContainer.innerHTML = '<div style="color: red; padding: 10px;">Failed to load menu: ' + error.message + '</div>';
